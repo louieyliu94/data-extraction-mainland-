@@ -1,0 +1,6 @@
+interface:
+  display_name: "China Education Research"
+  short_description: "Find, read and analyse public data on education in mainland China, in Chinese and English, with every figure sourced."
+  default_prompt: "Use $china-education-research to research: "
+policy:
+  allow_implicit_invocation: true
