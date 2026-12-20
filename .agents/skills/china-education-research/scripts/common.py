@@ -151,7 +151,7 @@ def load_sources(run):
 PUBLISHERS = {
     "moe.gov.cn": "中华人民共和国教育部 (Ministry of Education)",
     "stats.gov.cn": "国家统计局 (National Bureau of Statistics)",
-    "gov.cn": "中国政府网 (Central People's Government)",
+    "www.gov.cn": "中国政府网 (Central People's Government)",
     "mof.gov.cn": "财政部 (Ministry of Finance)",
     "uis.unesco.org": "UNESCO Institute for Statistics",
     "worldbank.org": "World Bank",
@@ -165,7 +165,11 @@ PUBLISHERS = {
 
 
 def guess_publisher(url):
+    """Known publisher for the host, else the host itself (local .gov.cn sites are
+    many different bodies, so pass --publisher for them)."""
     host = urllib.parse.urlparse(url).netloc.lower().split(":")[0]
+    if host == "gov.cn":
+        host = "www.gov.cn"
     best = ""
     for dom, name in PUBLISHERS.items():
         if (host == dom or host.endswith("." + dom)) and len(dom) > len(best):
@@ -266,3 +270,16 @@ def parse_number(text):
         return float(t)
     except ValueError:
         return None
+
+
+def md_url(url):
+    """A URL that is safe inside Markdown link parentheses."""
+    return (url or "").strip().replace(" ", "%20").replace("(", "%28").replace(")", "%29")
+
+
+def md_link(text, url):
+    """[text](url): every resource in a run's outputs is an embedded link, never a bare URL."""
+    text = (text or url or "").replace("[", "［").replace("]", "］").replace("|", "/")
+    if not (url or "").startswith(("http://", "https://")):
+        return text
+    return "[%s](%s)" % (text, md_url(url))

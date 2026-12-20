@@ -13,7 +13,7 @@ Tiers: 1 official statistics, 2 official policy/press, 3 international official,
 """
 import argparse
 
-from common import add_source, load_sources, run_dir, utf8_console
+from common import add_source, load_sources, md_link, run_dir, utf8_console
 
 TIER = {1: "official statistics", 2: "official policy/press", 3: "international official",
         4: "research", 5: "secondary"}
@@ -46,11 +46,12 @@ def main():
     if a.list:
         for s in load_sources(run):
             if a.markdown:
-                bits = [s.get("publisher", ""), s.get("title", "")]
-                line = "[%s] %s." % (s["id"], ". ".join(b for b in bits if b))
+                # the source ID and the title are embedded links; no bare URL
+                line = "%s %s" % (md_link(s["id"], s["url"]), "%s. " % s["publisher"] if s.get("publisher") else "")
+                line += "%s." % md_link(s.get("title") or s["url"], s["url"])
                 if s.get("published"):
                     line += " Published %s." % s["published"]
-                line += " %s. Retrieved %s." % (s["url"], s.get("retrieved", ""))
+                line += " Retrieved %s." % s.get("retrieved", "")
                 if s.get("note"):
                     line += " (%s)" % s["note"]
                 print(line + "\n")

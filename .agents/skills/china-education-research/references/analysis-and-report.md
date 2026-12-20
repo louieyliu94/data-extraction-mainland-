@@ -46,13 +46,26 @@ Answer; 5–8 key figures, each as one slide-ready sentence with a source; one o
 ### Data file
 The tidy data as CSV or Excel, plus a README listing each column, unit, source ID and definition, and the data map.
 
-When the user names a file type (Word, PDF, slides, Excel), produce the content in that structure and use whatever document tools are available to create the file.
+When the user names a file type (Word, PDF, slides, Excel), produce the content in that structure and use whatever document tools are available to create the file: the `xlsx`, `docx` and `pdf` companion skills if installed (`references/companion-skills.md`), otherwise `openpyxl` / `python-docx` directly. Keep every link live in the file.
 
-## Sources list format
+## Links: every source is an embedded link
 
-`[S3] 中华人民共和国教育部 (Ministry of Education). 2025年全国教育事业发展统计公报 (2025 National Education Statistical Bulletin). Published 2026-07-06. http://www.moe.gov.cn/jyb_sjzl/sjzl_fztjgb/202607/t20260706_1442870.html. Retrieved 2026-12-20.`
+Every resource named in any output (report, data map, chat answer, Excel, Word, PDF, slides) is a clickable link with readable text. Never paste a bare URL.
 
-`python scripts/add_source.py --run <run> --list --markdown` prints the list in this format.
+- **Citations:** `[S5](url)`, several as `[[S4](url), [S5](url)]`. Write `[S5]` while drafting, then run `python scripts/link_report.py --run <run> <report.md>`, which turns every citation into a link to that source's URL, turns any bare URL into `[publisher](url)`, and rebuilds the Sources section. `check_report.py` fails if a citation or URL is left unlinked.
+- **Names in the text:** when the text names a document, website or data set, link the name: `[2025年增城区国民经济和社会发展统计公报](url)`.
+- **Sources list:** the ID and the title are links:
+  `- [S3](url) 中华人民共和国教育部 (Ministry of Education). [2025年全国教育事业发展统计公报 (2025 National Education Statistical Bulletin)](url). Published 2026-07-06. Retrieved 2026-12-20.`
+  `python scripts/add_source.py --run <run> --list --markdown` prints this format.
+- **Chat answers:** link the citations and source names the same way.
+- **Word / PDF:** citations, source titles and the sources list are real hyperlinks (in python-docx, add a `w:hyperlink` element with a relationship to the URL; blue, underlined). A PDF made from Word keeps them.
+- **Excel:** in the sources sheet the ID and title cells are hyperlinks (`cell.hyperlink = url`, style "Hyperlink"); in data sheets the `source_id` cell links to its source URL. Keep a plain URL column only as well as the links, never instead of them.
+- **Charts and images:** a source line under each chart with linked `[S#]` in the report caption.
+- **Data map:** `catalog.py` links each ID and title.
+
+## Charts
+
+Follow `references/charts.md`: one axis, gaps shown not filled, direct labels, colour-blind-safe colours, CJK font, a linked source line.
 
 ## Before delivering
 
@@ -61,4 +74,5 @@ When the user names a file type (Word, PDF, slides, Excel), produce the content 
 - No 民办 + total double counting; no mixing 普通高校 with all institutions.
 - School year vs calendar year stated where it matters.
 - Conflicting sources shown side by side, not silently resolved.
+- Every citation, source name and URL is an embedded link (`link_report.py`), in every file format.
 - `check_report.py` passes with no errors.

@@ -12,7 +12,7 @@ import argparse
 import csv
 from collections import OrderedDict, defaultdict
 
-from common import load_sources, run_dir, today, utf8_console
+from common import load_sources, md_link, run_dir, today, utf8_console
 
 TIER = {1: "官方统计 Official statistics", 2: "官方政策/发布 Official policy/release",
         3: "国际机构 International official", 4: "研究/调查 Research/survey",
@@ -71,9 +71,10 @@ def main():
             w("| ID | 来源 Source | 发布方 Publisher | 层级 Tier | 地理 Geography | 年份 Years | 格式 Format | 获取 Access | 指标 Indicators |")
             w("|---|---|---|---|---|---|---|---|---|")
             for s in items:
-                title = (s.get("title") or s["url"]).replace("|", "/")
-                w("| [%s] | [%s](%s) | %s | %s | %s | %s | %s | %s | %s |" % (
-                    s["id"], title[:70], s["url"], (s.get("publisher") or "").replace("|", "/")[:40],
+                title = (s.get("title") or s["url"])[:70]
+                w("| %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
+                    md_link(s["id"], s["url"]), md_link(title, s["url"]),
+                    (s.get("publisher") or "").replace("|", "/")[:40],
                     s.get("tier", ""), s.get("geo", "") or "–", s.get("years", "") or "–",
                     s.get("format", "") or "–", s.get("access", "") or "–",
                     (s.get("indicators", "") or "–").replace("|", "/")[:90]))
@@ -84,7 +85,8 @@ def main():
         w("## 受限来源 Restricted sources")
         w("")
         for s in blocked:
-            w("- [%s] %s: %s (%s)" % (s["id"], s.get("title") or s["url"], s.get("access"), s["url"]))
+            w("- %s %s: %s" % (md_link(s["id"], s["url"]), md_link(s.get("title") or s["url"], s["url"]),
+                                s.get("access")))
         w("")
     uncategorised = [s["id"] for s in sources if not s.get("category")]
     if uncategorised:

@@ -17,6 +17,10 @@ You have standing permission to search, open, download, read and extract from pu
 
 Helper scripts are in `scripts/` next to this file. Run them with `python` (on Windows `py` also works; on macOS and Linux use `python3` if `python` is missing). They use only the Python standard library, write UTF-8, and save everything inside the run folder. If Python is unavailable, follow the same steps with your own tools and keep the same records by hand.
 
+**Links.** Every source, document or website you name in any output (chat, report, data map, Excel, Word, PDF) is an embedded link with readable text, `[name](url)`, and every citation is a linked `[S#](url)`. Never give a bare URL. Rules for each format: "Links" in `references/analysis-and-report.md`.
+
+**Companion skills.** `xlsx`, `docx`, `pdf` and `playwright` improve some steps but are optional (`references/companion-skills.md`). Run `python scripts/companions.py check` before you need one; if it is missing, ask the user whether to install it (`python scripts/companions.py install <names>`), and use the fallback in that file meanwhile.
+
 ## 1. Clarify (always, before searching)
 
 Read `references/clarify-and-guide.md` and ask the questions that would change the search: usually theme, level or age range, geography, time range, and, where relevant, income or other breakdowns, purpose and output. Use the `request_user_input` tool for clickable choices when it is available; otherwise show the lettered menu described there and wait for the reply. Skip questions the request already answers. At most two rounds. If the user is unsure, follow the guided mode in the same file. If they say "just start / 直接开始", use the recommended options and record them as assumptions.
@@ -31,7 +35,7 @@ Read `references/categories-and-coverage.md`, `references/china-education-source
 
 Search systematically, category by category, in Chinese and English, until the coverage checklist is done for the user's parameters: national and provincial official statistics, policy documents, international data, research and surveys, and secondary sources only to locate primaries or fill real gaps.
 
-- Open and log each source: `python scripts/fetch_page.py --run <run> <url> --category "<category>"` (add `--links <words>` to list a page's links). It handles GBK/GB2312 pages and the redirects moe.gov.cn uses.
+- Open and log each source: `python scripts/fetch_page.py --run <run> <url> --category "<category>"` (add `--links <words>` to list a page's links). It handles GBK/GB2312 pages and the redirects moe.gov.cn uses. If a page comes back empty because it needs JavaScript, use the `playwright` companion skill if installed, as a normal visitor. For local government sites pass `--publisher` (e.g. 广州市增城区统计局) to `add_source.py`; the host name alone does not say which body published it.
 - Pull API data with `python scripts/fetch_api.py --run <run> uis|worldbank|openalex ...` (search codes with `uis-search` / `wb-search`).
 - For each source you keep, record what it covers: `python scripts/add_source.py --run <run> --url <url> --category ... --subcategory ... --geo ... --years ... --format ... --access ... --indicators ...`. Log sources read in the browser the same way.
 - Build the categorised map: `python scripts/catalog.py --run <run>`. This writes `data-map.md` and `data-map.csv` and warns about categories with no official source, uncategorised sources and missing coverage details. Fix the warnings, or explain them in the brief.
@@ -46,12 +50,12 @@ For every figure keep the value, unit (人, 万人, 所, %, 亿元), year (calen
 
 ## 5. Analyse for the need
 
-Choose the analysis that answers the brief (`references/analysis-and-report.md`). Run tidy data through `python scripts/analyze.py <csv>` for change, CAGR, year-on-year change, rankings and an optional chart (`--chart out.png`, with Chinese font support). Apply the user's cuts: by province or region, urban/rural, age band (with population-by-age tables), income (by province or quintile, from household-survey tables or survey reports; state the method), gender, public/private. Keep what the data shows, what you infer from it and what is unknown separate. No invented forecasts, scores or probabilities.
+Choose the analysis that answers the brief (`references/analysis-and-report.md`). Run tidy data through `python scripts/analyze.py <csv>` for change, CAGR, year-on-year change, rankings and an optional chart (`--chart out.png`, with Chinese font support). For trends across years, follow `references/charts.md`: one axis, missing years shown as gaps, definition changes marked. Apply the user's cuts: by province or region, urban/rural, age band (with population-by-age tables), income (by province or quintile, from household-survey tables or survey reports; state the method), gender, public/private. Keep what the data shows, what you infer from it and what is unknown separate. No invented forecasts, scores or probabilities.
 
 ## 6. Write the output, organised by category
 
-Follow the output format chosen in step 1 (`references/analysis-and-report.md`). Open with the direct answer, then one section per category, each giving what data exists, the key figures with `[S#]` citations, trends and comparisons, and gaps. End with **Limitations / 局限** (口径, data years, gaps, blocked sources) and **Sources / 来源** (`python scripts/add_source.py --run <run> --list --markdown`). Include or link the data map (`data-map.md`, `data-map.csv`).
+Follow the output format chosen in step 1 (`references/analysis-and-report.md`). Open with the direct answer, then one section per category, each giving what data exists, the key figures with `[S#]` citations, trends and comparisons, and gaps. End with **Limitations / 局限** (口径, data years, gaps, blocked sources) and **Sources / 来源**. Then run `python scripts/link_report.py --run <run> <report.md>` to embed every citation and URL as a link and rebuild the sources list. Link the data map (`[data-map.md](data-map.md)`, `data-map.csv`). For Excel, Word or PDF, use the companion skills if installed and keep every link live as a real hyperlink in the file.
 
 ## 7. Verify before delivering
 
-Run `python scripts/check_report.py --run <run> <report.md>`. Fix every error, re-check flagged numbers against the saved source files, and re-run until it passes. Then tell the user the direct answer, where the report, data map and data files are, which sources were blocked or unavailable, and what would most improve the answer. Offer a next step as choices (e.g. go deeper on a category, add a province, export to Excel).
+Run `python scripts/check_report.py --run <run> <report.md>`. It fails on unlinked citations or bare URLs as well as missing sources. Fix every error, re-check flagged numbers against the saved source files, and re-run until it passes. Then tell the user the direct answer (with linked citations), where the report, data map and data files are, which sources were blocked or unavailable, and what would most improve the answer. Offer a next step as choices (e.g. go deeper on a category, add a province, export to Excel).
