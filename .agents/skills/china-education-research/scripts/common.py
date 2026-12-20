@@ -186,9 +186,17 @@ def guess_tier(url):
     return 5
 
 
+CATALOG_FIELDS = ("category", "subcategory", "geo", "years", "format", "access", "indicators")
+
+
 def add_source(run, url, title="", publisher="", published="", stype="", tier=None,
-               files=None, note="", retrieved=None):
-    """Append a source unless the URL is already logged. Returns its ID (e.g. 'S3')."""
+               files=None, note="", retrieved=None, overwrite=False, **catalog):
+    """Log a source, or update it if the URL is already logged. Returns its ID (e.g. 'S3').
+
+    Catalogue fields (all optional strings): category, subcategory, geo, years,
+    format, access, indicators. Empty values never overwrite existing ones.
+    """
+    catalog = {k: v for k, v in catalog.items() if k in CATALOG_FIELDS and v}
     sources = load_sources(run)
     for s in sources:
         if s.get("url") == url:
@@ -197,9 +205,18 @@ def add_source(run, url, title="", publisher="", published="", stype="", tier=No
                 if f not in s.setdefault("files", []):
                     s["files"].append(f)
                     changed = True
-            if title and not s.get("title"):
-                s["title"] = title
-                changed = True
+            updates = dict(catalog)
+            # automatic re-fetches only fill gaps; manual edits (overwrite=True) replace
+            for key, val in (("title", title), ("publisher", publisher), ("published", published),
+                             ("type", stype), ("note", note)):
+                if val and (overwrite or not s.get(key)):
+                    updates[key] = val
+            if tier is not None and (overwrite or s.get("tier") is None):
+                updates["tier"] = tier
+            for k, v in updates.items():
+                if s.get(k) != v:
+                    s[k] = v
+                    changed = True
             if changed:
                 _write_sources(run, sources)
             return s["id"]
@@ -216,6 +233,7 @@ def add_source(run, url, title="", publisher="", published="", stype="", tier=No
         "files": list(files or []),
         "note": note,
     }
+    rec.update(catalog)
     with open(_sources_path(run), "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     return sid

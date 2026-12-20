@@ -20,27 +20,31 @@ Choose the format in the brief. All formats share these rules:
 - the direct answer comes first;
 - figures carry unit, year and a citation `[S#]`;
 - Chinese terms keep an English gloss when writing in English;
+- the body is organised by the categories in the data map;
 - the output ends with **Limitations / 局限** and **Sources / 来源**.
 
-### A. Quick answer (chat)
-3–6 sentences or a short table, with citations, then the sources list.
+### Quick answer (chat)
+3–6 sentences or a short table, with citations, then the sources list. Use when the user asks one narrow question.
 
-### B. Data brief (1–2 pages, default)
+### Data brief (1–2 pages, default)
 1. Answer (2–4 sentences)
-2. Key figures table: measure | value | unit | year | source
-3. What the data shows (short paragraphs or bullets)
+2. Key figures table: category | measure | value | unit | year | geography | source
+3. One short section per category: what the data shows, with citations
 4. What it means for the user's purpose
 5. Limitations / 局限
-6. Sources / 来源
+6. Sources / 来源, plus a link to `data-map.md`
 
-### C. Full report (Deep mode)
-Executive summary; question and scope; data and method; findings (one section per measure); synthesis; implications for the user's decision; limitations; sources; appendix with tables and download dates.
+### Full report (Deep depth)
+Executive summary; parameters and scope; data and method (including how income or age cuts were made); one section per category (data available, findings, comparisons, gaps); synthesis across categories; implications for the user's decision; limitations; sources; appendices: the data map, tables and download dates.
 
-### D. Teaching or presentation pack
-Answer; 5–8 key figures, each written as one slide-ready sentence with a source; one or two charts; discussion questions; sources. Keep it light enough for one lesson.
+### Data map only
+`data-map.md` and `data-map.csv` from `catalog.py`, introduced by a short summary: how many sources in each category, the strongest source for each, the geography and years covered, what is missing, and what to analyse next.
 
-### E. Data file
-CSV or Excel of the tidy data, plus a README listing each column, unit, source ID and definition.
+### Teaching pack
+Answer; 5–8 key figures, each as one slide-ready sentence with a source; one or two charts; discussion questions; sources. Keep it light enough for one lesson.
+
+### Data file
+The tidy data as CSV or Excel, plus a README listing each column, unit, source ID and definition, and the data map.
 
 When the user names a file type (Word, PDF, slides, Excel), produce the content in that structure and use whatever document tools are available to create the file.
 

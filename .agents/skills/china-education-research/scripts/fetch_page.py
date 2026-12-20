@@ -148,6 +148,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=60)
     ap.add_argument("--title", default="", help="override the detected title")
     ap.add_argument("--no-log", action="store_true", help="do not add to sources.jsonl")
+    ap.add_argument("--category", default="", help="data-map category for this source")
+    ap.add_argument("--subcategory", default="")
     ap.add_argument("--preview", type=int, default=1500, help="characters of text to print (0 = none)")
     a = ap.parse_args()
 
@@ -192,7 +194,7 @@ def main():
         else:
             print("Next: python scripts/extract_tables.py \"%s\" --out \"%s\"" % (out, run / "tables"))
         if not a.no_log:
-            sid = add_source(run, final, title=title, files=files, stype="file")
+            sid = add_source(run, final, title=title, files=files, stype="file", category=a.category, subcategory=a.subcategory)
             print("Logged as [%s]" % sid)
         return
 
@@ -228,7 +230,7 @@ def main():
         print("Very little text: the page may need JavaScript. Use the browser if available.")
 
     if not a.no_log:
-        sid = add_source(run, final, title=title, published=pub, files=files, stype="web page")
+        sid = add_source(run, final, title=title, published=pub, files=files, stype="web page", category=a.category, subcategory=a.subcategory)
         print("Logged as [%s]" % sid)
 
     if a.preview and text:

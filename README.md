@@ -32,12 +32,18 @@ Use the template rather than **Fork**: a fork of a public repository is always p
 
 ## 3. Use it
 
-In Codex web, choose this repository and environment, and type a request in **Ask** or **Code** mode. Code mode lets Codex save the report and data into the repository. Examples:
+In Codex web, choose your repository and environment, and start your message with **`find data ex`** (English) or **`找教育数据`** (Chinese), followed by your research direction. Use **Code** mode so Codex can save the results.
 
-- `Use $china-education-research: how has the higher education gross enrolment ratio changed since 2015, and how does China compare with South Korea? Data brief in English for a leadership meeting.`
-- `用 $china-education-research：广东省近五年学前教育学位供给与在园幼儿变化，做一页中文简报。`
+```
+find data ex higher education access by province since 2015
+找教育数据 广东省学前教育学位供给
+```
 
-When the task finishes, open the changes Codex made (`research/<date>-<topic>/`): the report, `brief.md`, `sources.jsonl` (every source with its retrieval date), and the tables and data as CSVs that open in Excel. Click **Create PR** and merge it to keep the results in the repository, or simply copy the report out.
+1. **Questions first.** Codex asks about topic, level or age range, geography, years, income or other breakdowns, purpose and output. In Codex web they usually appear as a lettered menu: reply in the same task with your letters, e.g. `1B 2A 3C`, or in your own words. If you're not sure, choose "show me what data exists first".
+2. **Data map.** It searches all public data in that direction in Chinese and English and files every source into categories (`data-map.md`, plus `data-map.csv` for Excel). It shows you the categories and asks which to analyse in depth; reply with letters again.
+3. **Report.** It writes the report organised by category, with every figure cited, and checks it.
+
+The results are in `research/<date>-<topic>/`: the report, `brief.md`, the data map, `sources.jsonl`, and the tables and data. Click **Create PR** and merge to keep them in your repository, or copy the report out.
 
 ## Limits in Codex web
 

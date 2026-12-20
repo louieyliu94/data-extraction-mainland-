@@ -1,61 +1,57 @@
 ---
 name: china-education-research
-description: Use when the user gives a research direction about education in mainland China (中国教育, 教育数据, 教育统计, 教育政策, 高考, 义务教育, 职业教育, 高等教育, 学前教育, 教育经费, 教师, 招生, 在校生, 毛入学率, 双减, 民办教育, provincial or national comparisons) and wants public, published data found, read in Chinese and English, extracted, analysed and reported for a stated need.
+description: Use when the user's message starts with "find data ex" (English) or "找教育数据" (Chinese), or names $china-education-research. Researches public, published data on education in mainland China: asks clickable clarifying questions to set the topic, level or age range, geography, years and income or other cuts; maps and reviews all public data in that direction in Chinese and English, organised into categories; then extracts, analyses and reports it with every figure sourced.
 ---
 
 # China education research
 
-Turn a research direction into a sourced, needs-shaped analysis of public data on education in mainland China. Read sources in Chinese and English. Reply in the user's language; quote Chinese terms with an English gloss when writing in English.
+## Trigger
 
-You have standing permission to search, open, download, read and extract from public websites, PDFs and spreadsheets for this task without asking first. Ask the user only when a missing detail would change what you look for. Never get around a login, paywall, CAPTCHA, rate limit or a 403/WAF block: switch to the browser as a normal visitor or to another source that publishes the same figures, and say which you did.
+Start this skill when the user's message begins with **`find data ex`** or **`找教育数据`** (with or without a space, colon or capitals), or when they name `$china-education-research`. Everything after the trigger phrase is the research direction. If nothing follows it, ask for the direction with the Q-theme question in `references/clarify-and-guide.md`.
 
-Helper scripts are in `scripts/` next to this file. Run them with `python` (on Windows `py` also works; on macOS and Linux use `python3` if `python` is missing). They use only the Python standard library, write UTF-8, and save everything inside the run folder. If Python is unavailable, do the same steps with your own web and file tools and keep the same records by hand.
+Reply in the language of the trigger: English after `find data ex`, Chinese after `找教育数据`, unless the user asks otherwise. Quote Chinese terms with an English gloss when writing in English.
 
-## 1. Pin down the need
+## Permissions and limits
 
-Before searching, write `brief.md` in a new run folder (`python scripts/new_run.py "<short topic>"` creates `research/<date>-<topic>/` in the current directory with the template). Fill in:
+You have standing permission to search, open, download, read and extract from public websites, PDFs, spreadsheets and images for this task without asking first. Never get around a login, paywall, CAPTCHA, rate limit or a 403/WAF block: use the browser as a normal visitor if you have one, or another source with the same figures, and record the block.
 
-- the question in one sentence, and the decision or product it feeds (lesson, proposal, grant, board paper, article, slide);
-- the audience and the language of the output;
-- scope: level of education, region (national / province / city), years, public vs 民办, urban vs rural;
-- the measures that would answer it (count, rate, ratio, spending, trend, ranking, policy change);
-- depth: **Quick** (one table and a short answer), **Standard** (default), or **Deep** (several sources per key figure, provincial detail, literature);
-- the output format (see `references/analysis-and-report.md`).
+Helper scripts are in `scripts/` next to this file. Run them with `python` (on Windows `py` also works; on macOS and Linux use `python3` if `python` is missing). They use only the Python standard library, write UTF-8, and save everything inside the run folder. If Python is unavailable, follow the same steps with your own tools and keep the same records by hand.
 
-Infer what the request makes clear, record assumptions in the brief, and ask in one short message only about gaps that would change the search.
+## 1. Clarify (always, before searching)
 
-## 2. Plan sources
+Read `references/clarify-and-guide.md` and ask the questions that would change the search: usually theme, level or age range, geography, time range, and, where relevant, income or other breakdowns, purpose and output. Use the `request_user_input` tool for clickable choices when it is available; otherwise show the lettered menu described there and wait for the reply. Skip questions the request already answers. At most two rounds. If the user is unsure, follow the guided mode in the same file. If they say "just start / 直接开始", use the recommended options and record them as assumptions.
 
-Read `references/china-education-sources.md` and pick sources by tier: official statistics first (教育部, 国家统计局, provincial 教育厅 and 统计局), then official policy and press releases, then international official data (UNESCO UIS, World Bank), then peer-reviewed research, and secondary sources last, only to locate a primary source or when none exists. Read `references/glossary-zh-en.md` before using any statistical term, because 口径 (definitions and coverage) differ between sources and years.
+Then create the run folder (`python scripts/new_run.py "<short topic>"`, which makes `research/<date>-<topic>/` in the current directory) and fill in `brief.md` with the confirmed parameters, written in one line like "Parameters: pre-primary | Guangdong vs national | 2020–2024 | income: provincial disposable income | output: English data brief".
 
-Write the source plan into `brief.md`: for each measure, the first-choice source, a cross-check, and the Chinese and English search terms (`references/search-playbook.md`).
+## 2. Plan the search
 
-## 3. Find and retrieve
+Read `references/categories-and-coverage.md`, `references/china-education-sources.md` and `references/glossary-zh-en.md`. Choose the categories for this direction, and list in `brief.md`, for each category, the standard sources from the coverage checklist plus the Chinese and English search terms (`references/search-playbook.md`). Use the glossary before using any statistical term; 口径 (definitions and coverage) differ between sources and years.
 
-Search in Chinese first for domestic data and in English for international comparisons and research. Use `site:` searches on official domains. Prefer the newest release, and check whether a figure was revised later.
+## 3. Map and review all public data in the direction
 
-- Open any page or file and log it: `python scripts/fetch_page.py --run <run> <url>`. It handles GBK/GB2312 pages, follows the JavaScript redirects that moe.gov.cn uses, saves the raw file and a text copy, and prints links; add `--links 2024 统计` to list only links containing those words.
-- Pull API data into tidy CSVs: `python scripts/fetch_api.py --run <run> uis|worldbank ...`; search indicator codes with `uis-search` or `wb-search`; search scholarly works with `openalex`.
-- For a page or paper you read in the browser or by other means, log it: `python scripts/add_source.py --run <run> --url ... --title ... --publisher ... --tier ...`.
+Search systematically, category by category, in Chinese and English, until the coverage checklist is done for the user's parameters: national and provincial official statistics, policy documents, international data, research and surveys, and secondary sources only to locate primaries or fill real gaps.
 
-Each logged source gets an ID such as `S7`. Every figure you use must trace to one.
+- Open and log each source: `python scripts/fetch_page.py --run <run> <url> --category "<category>"` (add `--links <words>` to list a page's links). It handles GBK/GB2312 pages and the redirects moe.gov.cn uses.
+- Pull API data with `python scripts/fetch_api.py --run <run> uis|worldbank|openalex ...` (search codes with `uis-search` / `wb-search`).
+- For each source you keep, record what it covers: `python scripts/add_source.py --run <run> --url <url> --category ... --subcategory ... --geo ... --years ... --format ... --access ... --indicators ...`. Log sources read in the browser the same way.
+- Build the categorised map: `python scripts/catalog.py --run <run>`. This writes `data-map.md` and `data-map.csv` and warns about categories with no official source, uncategorised sources and missing coverage details. Fix the warnings, or explain them in the brief.
 
-If a site returns 403 to scripts, it is blocking automated access. Open it in the browser if you have one, read it as a visitor, and log it with `add_source.py`; otherwise use the cross-check source. If a site is slow from the current network (international sites from the mainland, or Chinese government sites from abroad), retry once with a longer timeout, then use an alternative.
+**Checkpoint.** Show the user the map's overview (categories, number of sources, geography and years covered, notable gaps), and ask which categories to analyse in depth. Use the same clickable or lettered format. If the user chose "data map only" as the output, deliver the map now (step 7) instead.
 
 ## 4. Extract and check the numbers
 
-Convert tables to CSV with `python scripts/extract_tables.py <file> --out <run>/tables`. It reads HTML tables (with merged cells), .xlsx, and PDF text if `pypdf` or `pdfplumber` is installed. Some key tables are published only as images (the NBS yearbook's education chapter is all JPG). Download the image with `fetch_page.py`, view it, type the values into a tidy CSV in `data/` (columns `source_id,entity,entity_code,indicator_code,indicator,year,value,unit,note`), put `transcribed from image` in the note column, then view the image again and check every value. Do the same for scanned PDFs.
+For the chosen categories, extract the figures. Convert tables with `python scripts/extract_tables.py <file> --out <run>/tables` (HTML tables with merged cells, .xlsx, PDF text if `pypdf` or `pdfplumber` is installed). Some key tables are published only as images (the NBS yearbook's tables are all JPG): download the image, view it, type the values into a tidy CSV in `data/` (columns `source_id,entity,entity_code,indicator_code,indicator,year,value,unit,note`), put `transcribed from image` in the note, then view the image again and check every value. Do the same for scanned PDFs.
 
-For every figure keep: value, unit (人, 万人, 所, %, 亿元), year and whether it is a calendar year or school year, geography, the definition used, and the source ID. Check that units and definitions match before comparing or summing. When two sources disagree, report both and explain the likely reason (revision, 口径, school year vs calendar year, 普通高校 vs all higher education institutions).
+For every figure keep the value, unit (人, 万人, 所, %, 亿元), year (calendar year or school year), geography, definition and source ID. Check that units and definitions match before comparing or summing. When sources disagree, report both and explain the likely reason (revision, 口径, school year vs calendar year, 普通高校 vs all institutions, MoE vs UNESCO population base).
 
 ## 5. Analyse for the need
 
-Choose the analysis that answers the brief, not every analysis available. Put tidy data through `python scripts/analyze.py <csv>`, which gives first/last values, change, percentage change, CAGR, latest year-on-year change, a ranking at the latest common year, and an optional chart (`--chart out.png`, with Chinese font support). Compute shares, ratios and per-capita figures explicitly and show the formula once. Separate what the data shows, what you infer from it, and what remains unknown. Do not invent forecasts, scores or probabilities.
+Choose the analysis that answers the brief (`references/analysis-and-report.md`). Run tidy data through `python scripts/analyze.py <csv>` for change, CAGR, year-on-year change, rankings and an optional chart (`--chart out.png`, with Chinese font support). Apply the user's cuts: by province or region, urban/rural, age band (with population-by-age tables), income (by province or quintile, from household-survey tables or survey reports; state the method), gender, public/private. Keep what the data shows, what you infer from it and what is unknown separate. No invented forecasts, scores or probabilities.
 
-## 6. Write the output
+## 6. Write the output, organised by category
 
-Follow the format chosen in the brief (`references/analysis-and-report.md`). Every output starts with the direct answer, and ends with a sources list and a short limitations section covering 口径, data year, gaps and blocked sources. Cite figures inline as `[S3]`. Give each source's publisher, title, year, URL and retrieval date in the list.
+Follow the output format chosen in step 1 (`references/analysis-and-report.md`). Open with the direct answer, then one section per category, each giving what data exists, the key figures with `[S#]` citations, trends and comparisons, and gaps. End with **Limitations / 局限** (口径, data years, gaps, blocked sources) and **Sources / 来源** (`python scripts/add_source.py --run <run> --list --markdown`). Include or link the data map (`data-map.md`, `data-map.csv`).
 
 ## 7. Verify before delivering
 
-Run `python scripts/check_report.py --run <run> <report.md>`. It flags citations without a logged source, numbers without a citation, missing sources or limitations sections, and cited URLs that no longer open. Fix every error, re-check flagged numbers against the saved source files, then deliver. Tell the user where the run folder is, which sources were blocked or unavailable, and what would most improve the answer.
+Run `python scripts/check_report.py --run <run> <report.md>`. Fix every error, re-check flagged numbers against the saved source files, and re-run until it passes. Then tell the user the direct answer, where the report, data map and data files are, which sources were blocked or unavailable, and what would most improve the answer. Offer a next step as choices (e.g. go deeper on a category, add a province, export to Excel).

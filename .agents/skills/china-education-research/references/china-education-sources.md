@@ -56,6 +56,13 @@ Each province has a 教育厅 / 教育委员会 (education department) and a 统
   - 中国家庭追踪调查 CFPS (Peking University ISSS, household education spending, attainment) https://www.isss.pku.edu.cn/cfps/
   - 中国健康与养老追踪调查 CHARLS: only for adult education attainment.
 
+## Context data: age, population and income (for age-range and income cuts)
+
+- **Population by age:** NBS yearbook tables 2-4 人口年龄结构和抚养比, 2-8 按年龄和性别分人口数 (single years of age, national), 2-11 分地区人口年龄构成 (by province). The census and 1% sample surveys are at https://www.stats.gov.cn/sj/pcsj/ (受教育程度 by age, province, urban/rural). Use these when the user's age band doesn't match an education level, or to compute rates per age group.
+- **Income:** NBS yearbook chapter 6 (人民生活): 6-2 全国居民按收入五等份分组的人均可支配收入, 6-7 urban quintiles, 6-12 rural quintiles, 6-3/6-8/6-13 by East/Central/West/Northeast, 6-18 分地区居民人均可支配收入 (by province). The household consumption tables in the same chapter include 教育文化娱乐 spending (education, culture and recreation, which is more than education alone; say so).
+- **Household education spending by income:** 北京大学中国教育财政科学研究所 (China Institute for Educational Finance Research, Peking University), https://ciefr.pku.edu.cn/, publishes reports from its household survey (CIEFR-HS) on family education spending, including by income group and urban/rural. CFPS papers give similar breakdowns.
+- **Matching income to education data:** official education statistics are not broken down by income, so compare by province (income ranking vs education indicator), by urban/rural, or use survey-based results. State the method.
+
 ## Tier 5: secondary sources (locate primaries; label clearly)
 
 - 中国教育在线 https://www.eol.cn/ : annual 高考 and 研究生招生 reports that compile official numbers. Good for finding when and where a number was announced.
